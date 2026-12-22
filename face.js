@@ -1,6 +1,9 @@
 /* RED LINE 共通：Face ID・指紋ログイン（入り口ページ側）。全アプリの入り口ページから読み込む */
 (function () {
-  var KEY = 'rl_face', LATER = 'rl_face_later', RP = location.hostname, box = null, seq = 0;
+  var KEY = 'rl_face', LATER = 'rl_face_later', RP = location.hostname, box = null, seq = 0, UI = '';
+  /* 新デザイン（ui:'line'）のアプリ用の見た目 */
+  var LN = 'linear-gradient(90deg,#fff 0%,#ff4a52 26%,#e0353f 72%,rgba(224,53,63,0) 100%)';
+  var ICO = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-5px;margin-right:9px"><path d="M3 8V5a2 2 0 012-2h3M16 3h3a2 2 0 012 2v3M21 16v3a2 2 0 01-2 2h-3M8 21H5a2 2 0 01-2-2v-3M8.5 9v1.5M15.5 9v1.5M12 9v4h-1M8.5 16c2 1.6 5 1.6 7 0"/></svg>';
   function get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function set(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   /* このスマホの登録：{admin:{name,id}, staff:…, driver:…} */
@@ -23,6 +26,13 @@
     b.onclick = function () { b.disabled = true; b.style.opacity = .6; fn().catch(function (e) { b.disabled = false; b.style.opacity = 1; s.textContent = e && e.name === 'NotAllowedError' ? 'キャンセルされたか、時間切れです。もう一度押してください' : 'うまくいきませんでした。パスコードで入ってください'; }); };
     box.appendChild(t); box.appendChild(s); box.appendChild(b);
     if (later) { var l = document.createElement('button'); l.textContent = 'あとで'; l.style.cssText = 'border:0;background:none;color:rgba(255,255,255,.6);padding:12px 20px 2px;font-size:14px;font-family:inherit'; l.onclick = function () { set(LATER, Date.now()); hide(); }; box.appendChild(l); }
+    if (UI === 'line') {
+      if (later === undefined && fn && btn !== 'OK') { /* ログイン画面の下の「Face IDで入る」 */
+        box.style.cssText += ';left:0;right:0;bottom:0;max-width:none;border:0;border-radius:0;box-shadow:none;padding:16px 32px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(rgba(10,10,13,0),#0a0a0d 45%)';
+        t.style.display = 'none'; s.style.margin = '0'; s.style.minHeight = '0'; s.style.color = '#ff8085';
+        b.innerHTML = ICO; b.appendChild(document.createTextNode(btn)); b.style.background = 'none'; b.style.fontWeight = '500'; b.style.height = '52px'; b.style.padding = '0'; b.setAttribute('aria-label', title + ' ' + btn);
+      } else { box.style.borderRadius = '8px'; box.style.borderColor = 'rgba(255,255,255,.18)'; b.style.borderRadius = '6px'; b.style.background = LN + ' left bottom/100% 3px no-repeat #2a262b'; }
+    }
     document.body.appendChild(box);
   }
   window.addEventListener('message', function (e) {
@@ -31,6 +41,7 @@
     if (!(window.RLF_TEST && org === location.origin)) { try { if (!/(^|\.)googleusercontent\.com$/.test(new URL(org).hostname)) return; } catch (x) { return; } }
     function send(o) { src.postMessage({ rlf: o }, org === 'null' ? '*' : org); }
     var my = mine();
+    if (d.op === 'login' || d.op === 'reg') UI = d.ui || '';
     if (d.op === 'hide') { seq++; hide(); }
     else if (d.op === 'bad') { if (d.role) delete my[d.role]; else my = {}; set(KEY, my); hide(); }
     else if (d.op === 'ok') { my[d.role] = { name: d.name, id: d.id || '' }; set(KEY, my); hide(); sheetDone(); }

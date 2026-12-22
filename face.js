@@ -3,6 +3,8 @@
   var KEY = 'rl_face', LATER = 'rl_face_later', RP = location.hostname, box = null, seq = 0;
   function get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function set(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  /* このスマホの登録：{admin:{name,id}, staff:…, driver:…} */
+  function mine() { var m = get(KEY) || {}; if (m.role) { var o = {}; o[m.role] = { name: m.name, id: m.id || '' }; m = o; } return m; }
   function key(n) { return String(n || '').replace(/[\s\u3000]/g, ''); }
   function enc(b) { var s = '', u = new Uint8Array(b); for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function dec(s) { s = atob(String(s).replace(/-/g, '+').replace(/_/g, '/')); var u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
@@ -28,32 +30,34 @@
     if (!d) return;
     if (!(window.RLF_TEST && org === location.origin)) { try { if (!/(^|\.)googleusercontent\.com$/.test(new URL(org).hostname)) return; } catch (x) { return; } }
     function send(o) { src.postMessage({ rlf: o }, org === 'null' ? '*' : org); }
-    var my = get(KEY);
+    var my = mine();
     if (d.op === 'hide') { seq++; hide(); }
-    else if (d.op === 'bad') { set(KEY, null); hide(); }
-    else if (d.op === 'ok') { set(KEY, { name: d.name, role: d.role }); hide(); sheetDone(); }
+    else if (d.op === 'bad') { if (d.role) delete my[d.role]; else my = {}; set(KEY, my); hide(); }
+    else if (d.op === 'ok') { my[d.role] = { name: d.name, id: d.id || '' }; set(KEY, my); hide(); sheetDone(); }
     else if (d.op === 'login') {
       me = ++seq;
-      if (!my || (d.role === 'admin' && my.role !== 'admin')) { hide(); return; }
+      var rl = (d.roles || [d.role]).filter(function (x) { return my[x]; })[0];
+      if (!rl) { hide(); return; }
+      var allow = Object.keys(my).length > 1 && my[rl].id ? [{ type: 'public-key', id: dec(my[rl].id) }] : [];
       ready().then(function (ok) {
         if (!ok || me !== seq) return;
-        sheet(my.name + ' さん', '', LABEL + 'で入る', function () {
-          return navigator.credentials.get({ publicKey: { challenge: dec(d.ch), rpId: RP, userVerification: 'required', timeout: 60000 } }).then(function (c) {
-            send({ op: 'login', id: c.id, ch: d.ch, cd: enc(c.response.clientDataJSON), ad: enc(c.response.authenticatorData), sig: enc(c.response.signature) });
+        sheet(my[rl].name + ' さん', '', LABEL + 'で入る', function () {
+          return navigator.credentials.get({ publicKey: { challenge: dec(d.ch), rpId: RP, allowCredentials: allow, userVerification: 'required', timeout: 60000 } }).then(function (c) {
+            send({ op: 'login', role: rl, id: c.id, ch: d.ch, cd: enc(c.response.clientDataJSON), ad: enc(c.response.authenticatorData), sig: enc(c.response.signature) });
           });
         });
       });
     } else if (d.op === 'reg') {
       me = ++seq;
       if (d.force) send({ op: 'ack' });
-      if (!d.force && my && key(my.name) === key(d.name) && (my.role === 'admin' || my.role === d.role)) return;
+      if (!d.force && [my.admin, my[d.role]].some(function (x) { return x && key(x.name) === key(d.name); })) return;
       if (!d.force && Date.now() - (get(LATER) || 0) < 86400000) return;
-      Promise.all([ready(), crypto.subtle.digest('SHA-256', new TextEncoder().encode('redline:' + key(d.name)))]).then(function (r) {
+      Promise.all([ready(), crypto.subtle.digest('SHA-256', new TextEncoder().encode('redline:' + key(d.name) + (d.role === 'admin' ? '' : ':' + d.role)))]).then(function (r) {
         if (!r[0]) { if (d.force) send({ op: 'no' }); return; }
         if (me !== seq) return;
         sheet('次から' + LABEL + 'で入れるようにしますか？', 'ほかのREDLINEアプリでも使えます', LABEL + 'を登録', function () {
           return navigator.credentials.create({ publicKey: {
-            challenge: dec(d.ch), rp: { id: RP, name: 'RED LINE' }, user: { id: new Uint8Array(r[1]), name: key(d.name), displayName: d.name },
+            challenge: dec(d.ch), rp: { id: RP, name: 'RED LINE' }, user: { id: new Uint8Array(r[1]), name: key(d.name) + ({ admin: '', staff: '（評価・記録）', driver: '（ドライバー）' }[d.role] || ''), displayName: d.name },
             pubKeyCredParams: [{ type: 'public-key', alg: -7 }], attestation: 'none', timeout: 60000,
             authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'required', requireResidentKey: true, userVerification: 'required' }
           } }).then(function (c) { send({ op: 'reg', id: c.id, ch: d.ch, cd: enc(c.response.clientDataJSON), ad: enc(c.response.getAuthenticatorData()), pk: enc(c.response.getPublicKey()) }); });

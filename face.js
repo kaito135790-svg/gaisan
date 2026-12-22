@@ -1,7 +1,7 @@
 /* RED LINE 共通：Face ID・指紋ログイン（入り口ページ側）。全アプリの入り口ページから読み込む */
 (function () {
-  var KEY = 'rl_face', LATER = 'rl_face_later', RP = location.hostname, box = null, seq = 0, UI = '';
-  /* 新デザイン（ui:'line'）のアプリ用の見た目 */
+  var KEY = 'rl_face', LATER = 'rl_face_later', RP = location.hostname, box = null, seq = 0, UI = 'line';
+  /* 新デザイン */
   var LN = 'linear-gradient(90deg,#fff 0%,#ff4a52 26%,#e0353f 72%,rgba(224,53,63,0) 100%)';
   var ICO = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-5px;margin-right:9px"><path d="M3 8V5a2 2 0 012-2h3M16 3h3a2 2 0 012 2v3M21 16v3a2 2 0 01-2 2h-3M8 21H5a2 2 0 01-2-2v-3M8.5 9v1.5M15.5 9v1.5M12 9v4h-1M8.5 16c2 1.6 5 1.6 7 0"/></svg>';
   function get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
@@ -41,7 +41,7 @@
     if (!(window.RLF_TEST && org === location.origin)) { try { if (!/(^|\.)googleusercontent\.com$/.test(new URL(org).hostname)) return; } catch (x) { return; } }
     function send(o) { src.postMessage({ rlf: o }, org === 'null' ? '*' : org); }
     var my = mine();
-    if (d.op === 'login' || d.op === 'reg') UI = d.ui || '';
+    if (d.op === 'login' || d.op === 'reg') UI = 'line';
     if (d.op === 'hide') { seq++; hide(); }
     else if (d.op === 'bad') { if (d.role) delete my[d.role]; else my = {}; set(KEY, my); hide(); }
     else if (d.op === 'ok') { my[d.role] = { name: d.name, id: d.id || '' }; set(KEY, my); hide(); sheetDone(); }

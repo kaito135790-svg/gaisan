@@ -1,0 +1,24 @@
+/* RED LINE 共通デザイン（線・ロゴの動き） */
+.rlx{--rlline:linear-gradient(90deg,transparent,#fff,transparent) -60% 0/35% 100% no-repeat,linear-gradient(90deg,#e0353f,#ff4a52 45%,#e0353f 76%,rgba(224,53,63,0));--rlflat:linear-gradient(90deg,#fff,#ff4a52 26%,#e0353f 72%,rgba(224,53,63,0));--key:#1d1a1e;--hot:#c4161f}
+@keyframes rlsh{0%{background-position:-60% 0,0 0}72%,100%{background-position:165% 0,0 0}}
+@keyframes rlmv{0%{transform:translateX(-199px)}72%,100%{transform:translateX(529px)}}
+@keyframes rlup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes rlgrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.rlm{animation:rlmv 1.65s ease-in-out infinite}
+.rlk svg,.rlh svg{display:block;width:100%;height:auto;overflow:visible}
+.rlh{display:block;flex:none;width:88px}
+@media(prefers-reduced-motion:reduce){.rlm{animation:none;opacity:0}}
+
+/* ===== 誤配防止テスト ===== */
+.rlx{color-scheme:dark;--bg:#0a0a0d;--card:transparent;--ink:#f4f4f6;--sub:rgba(255,255,255,.66);--line:rgba(255,255,255,.16);--red:#ff4a52;--ok:#3ccf8e;--ng:#ff7a80}
+.rlx body{background:#0a0a0d;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+.rlx body:before{content:"";position:fixed;left:50%;top:-38vh;width:150vw;height:80vh;transform:translateX(-50%);pointer-events:none;background:radial-gradient(ellipse at center,rgba(214,48,58,.30) 0%,rgba(214,48,58,.08) 42%,transparent 70%)}
+.rlx header{position:relative;flex-direction:column;text-align:center;gap:14px;padding:max(28px,env(safe-area-inset-top)) 16px 14px}.rlx header .rlh{width:200px;height:auto;background:none;align-self:center;border-radius:0}.rlx header h1{font-size:15px;font-weight:700;letter-spacing:.2em;padding-left:.2em}.rlx header p{color:rgba(255,255,255,.5);font-size:12px;margin-top:6px}
+.rlx main{position:relative;padding-top:4px;padding-bottom:104px}.rlx .card{border-radius:0;box-shadow:none;padding:12px 4px;animation:rlup .35s both}
+.rlx .btn{position:relative;overflow:hidden;border:0;border-radius:6px;background:var(--key);min-height:56px;transition:.15s}.rlx .btn:active{transform:scale(.97)}.rlx .btn:not(.sub):after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--rlline);animation:rlsh 1.65s ease-in-out infinite;pointer-events:none}.rlx .btn.sub{background:rgba(255,255,255,.08);border:0;font-size:16px;min-height:50px}.rlx .btn:disabled{opacity:.55}.rlx .btn:disabled:after{animation:none;background:var(--rlflat)}
+.rlx label{font-weight:400;font-size:13px;color:#a5a1a5;margin:0}
+.rlx select,.rlx input[type=text],.rlx input[type=password]{display:block;width:100%;height:50px;padding:0 2px;border:0;border-bottom:1px solid #5a565b;border-radius:0;color:#fff;font-size:20px;outline:none;-webkit-appearance:none;appearance:none;background:var(--rlflat) left bottom/0 2px no-repeat transparent;transition:background-size .3s}.rlx input:focus{background-size:100% 2px}.rlx input[type=password]{letter-spacing:.2em}
+.rlx select{padding-right:30px;background:linear-gradient(45deg,transparent 50%,#aaa 50%) calc(100% - 9px) 50%/5px 5px no-repeat,linear-gradient(135deg,#aaa 50%,transparent 50%) calc(100% - 4px) 50%/5px 5px no-repeat transparent}.rlx select option{background:#1a1b20;color:#fff}
+.rlx .bar{height:3px;border-radius:0}.rlx .bar i{background:var(--rlline);animation:rlsh 1.65s ease-in-out infinite}
+.rlx .opt{border-width:1px;border-radius:6px}.rlx .opt.sel{border-color:#e0353f;background:rgba(224,53,63,.2)}.rlx .exp,.rlx .period{border-radius:6px}.rlx .flow{border-left:0;border-radius:6px;background:rgba(255,255,255,.05)}
+.rlx .opt .num:not(:empty){background:var(--hot)}.rlx .lh{border-bottom-width:1px;border-bottom-color:#e0353f}.rlx .chip{border-width:1px;border-radius:6px}.rlx .chip.on{border-color:#e0353f;background:rgba(224,53,63,.2)}

@@ -1,0 +1,67 @@
+/* RED LINE 共通デザイン（線・ロゴの動き） */
+.rlx{--rlline:linear-gradient(90deg,transparent,#fff,transparent) -60% 0/35% 100% no-repeat,linear-gradient(90deg,#e0353f,#ff4a52 45%,#e0353f 76%,rgba(224,53,63,0));--rlflat:linear-gradient(90deg,#fff,#ff4a52 26%,#e0353f 72%,rgba(224,53,63,0));--key:#1d1a1e;--hot:#c4161f}
+@keyframes rlsh{0%{background-position:-60% 0,0 0}72%,100%{background-position:165% 0,0 0}}
+@keyframes rlmv{0%{transform:translateX(-199px)}72%,100%{transform:translateX(529px)}}
+@keyframes rlup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes rlgrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.rlm{animation:rlmv 1.65s ease-in-out infinite}
+.rlk svg,.rlh svg{display:block;width:100%;height:auto;overflow:visible}
+.rlh{display:block;flex:none;width:88px}
+@media(prefers-reduced-motion:reduce){.rlm{animation:none;opacity:0}}
+
+/* ===== 個数管理・入金概算・委託料明細 ===== */
+.rlx{--redg:linear-gradient(#c4161f,#c4161f)}
+.rlx .rl{display:block;padding:0!important;font-size:0!important;line-height:0}.rlx #loading .rl{width:270px}.rlx .hd .rl{width:88px;flex:none}
+.rlx #loading{overflow:hidden}.rlx #loading>*{position:relative}.rlx #loading:before{content:"";position:absolute;left:50%;top:-38vh;width:150vw;height:80vh;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(214,48,58,.30) 0%,rgba(214,48,58,.08) 42%,transparent 70%)}
+.rlx .ttl{margin-top:22px;text-align:center}.rlx .en{margin-top:6px;color:rgba(255,255,255,.5);text-align:center}
+.rlx #login{align-items:stretch;min-height:100vh;min-height:100dvh;max-width:460px;margin:0 auto;padding:max(60px,calc(env(safe-area-inset-top) + 40px)) 32px 104px!important}
+.rlx #login .rl{width:248px;margin:0 auto}
+.rlx .lpane{max-width:none;margin-top:38px;flex:1;display:flex;flex-direction:column}
+.rlx .seg{position:relative;gap:0;padding:0;background:none;border:0;border-bottom:1px solid #3a363b;border-radius:0}
+.rlx .seg button,.rlx .seg button.on{height:48px;padding:0;border-radius:0;background:transparent;box-shadow:none;font-size:16px;font-weight:500;color:#a5a1a5}.rlx .seg button.on{color:#fff;font-weight:700}
+.rlx .tabs{position:relative;gap:0;padding:0;margin:6px 16px;overflow-x:auto;overflow-y:hidden;box-shadow:inset 0 -1px #3a363b;border:0}
+.rlx .tabs button,.rlx .tabs button.on{flex:1 0 auto;min-width:0;height:46px;padding:0 8px;border:0;border-radius:0;background:transparent;box-shadow:none;font-weight:500;color:#a5a1a5}.rlx .tabs button.on{color:#fff;font-weight:700}
+.rlx .seg:after,.rlx .seg.r:after,.rlx .seg.mv:after,.rlx .seg.mv.r:after,.rlx .tabs:after{content:"";position:absolute;left:0;right:auto;bottom:auto;top:calc(var(--y,46px) - 2px);width:var(--w,0px);height:3px;background:var(--rlline);transform:translateX(var(--x,0px));transition:transform .25s cubic-bezier(.4,0,.2,1),width .25s;animation:rlsh 1.65s ease-in-out infinite;pointer-events:none}
+.rlx .tabs:after{top:auto;bottom:0}
+@media(min-width:720px){.rlx .tabs{max-width:688px;margin:6px auto}}
+.rlx .lfield{max-width:none;flex:1;display:flex;flex-direction:column}.rlx .lfield label{font-size:13px;color:#a5a1a5;margin:24px 0 0}
+.rlx .lsel,.rlx .lin,.rlx #pw-in{display:block;height:50px;padding:0;border:0;border-bottom:1px solid #5a565b;border-radius:0;color:#fff;background-color:transparent;box-shadow:none;outline:none}
+.rlx .lin,.rlx #pw-in{font-size:22px;letter-spacing:.2em}.rlx #pw-in::placeholder{font-size:16px;letter-spacing:0;color:rgba(255,255,255,.45)}
+.rlx .lsel{font-size:20px;font-weight:500;padding-right:30px;background-position:calc(100% - 9px) 50%,calc(100% - 4px) 50%}
+.rlx .lin,.rlx #pw-in,.rlx input.in{background:var(--rlflat) left bottom/0 2px no-repeat transparent;transition:background-size .3s cubic-bezier(.4,0,.2,1)}.rlx .lin:focus,.rlx #pw-in:focus,.rlx input.in:focus{background-size:100% 2px;box-shadow:none;border-color:#5a565b}
+.rlx .w .lin{background:none transparent}.rlx .lsel:focus,.rlx select.in:focus{border-color:#ff5a5f;box-shadow:none}
+.rlx .in{background-color:transparent;border:0;border-bottom:1px solid #5a565b;border-radius:0;padding:11px 2px}.rlx select.in{padding-right:30px}
+.rlx .btn{position:relative;overflow:hidden;border-radius:6px;background:var(--key);border:0;box-shadow:none;color:#fff}.rlx .btn:active{background:#2a262b}
+.rlx .btn:after,.rlx .pad .fn[onclick="tryLogin()"]:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--rlline);animation:rlsh 1.65s ease-in-out infinite;pointer-events:none}
+.rlx .btn.sm:after{animation:none;background:var(--rlflat)}.rlx .btn.sub2:after,.rlx .btn.ghost:after,.rlx .btn.danger:after{display:none}
+.rlx .btn.sub2,.rlx .btn.sub2:active{background:var(--glass2)}.rlx .btn.ghost{background:transparent;border:1px solid var(--line2);color:var(--tx2)}.rlx .btn.danger{background:transparent;border:1px solid rgba(255,90,95,.5);color:var(--red2)}
+.rlx .lbtn{height:58px;font-size:17px;flex:none;order:2;margin-top:auto}.rlx .lmsg{order:1}.rlx .sp~.lbtn{margin-top:14px}.rlx .lbtn:disabled{opacity:1}.rlx .lbtn:disabled:after{transform-origin:left;animation:rlgrow .9s ease-in-out infinite;background:var(--rlflat)}.rlx .lbtn .spin{width:18px;height:18px;vertical-align:-3px}
+.rlx .lnote,.rlx .exist,.rlx .locked,.rlx .al,.rlx .goal{border-radius:6px}
+/* 個数管理のログイン */
+.rlx .names{flex:1;max-height:none;overflow:visible;margin-top:28px;padding:0;gap:0}.rlx .names .btn{height:58px;font-size:17px;margin-top:auto!important}
+.rlx .names:before{content:"名前";font-size:13px;color:#a5a1a5}
+.rlx .who .n{font-size:24px;margin-top:2px}.rlx .back{align-self:flex-start;color:#a5a1a5}
+.rlx .dots i{border-radius:50%}.rlx .dots i.f{background:#e0353f;border-color:#e0353f;box-shadow:none}
+.rlx .pad{width:100%;gap:8px}.rlx .pad button{border:0;border-radius:6px;background:rgba(255,255,255,.05)}.rlx .pad button:active{background:rgba(224,53,63,.35)}
+.rlx .pad .fn[onclick="tryLogin()"]{position:relative;overflow:hidden;background:var(--key)!important;height:58px!important}
+.rlx #pw-text{max-width:none!important;width:100%;flex:1;display:flex;flex-direction:column}.rlx #pw-text.hide{display:none!important}.rlx #pw-text .btn{height:58px;font-size:17px;margin-top:auto!important}
+.rlx #lp-pass{margin-top:22px}.rlx #lp-pass .dots{margin:18px 0 16px}
+.rlx #login:has(#lp-pass:not(.hide)) .en{display:none}.rlx #login:has(#lp-pass:not(.hide)) .rl{width:200px}.rlx #login:has(#lp-pass:not(.hide)) .ttl{margin-top:14px}.rlx #login:has(#pad:not(.hide):not(:empty)){padding-top:max(32px,env(safe-area-inset-top))!important}
+.rlx.rlkb #login{padding-top:max(20px,env(safe-area-inset-top))!important}.rlx.rlkb #login .rl,.rlx.rlkb #login .logo{width:150px}.rlx.rlkb #login .ttl,.rlx.rlkb #login .en{display:none}.rlx.rlkb .lpane,.rlx.rlkb #lp{margin-top:12px!important}.rlx.rlkb .lfield label{margin-top:14px}.rlx.rlkb .lbtn,.rlx.rlkb #pw-text .btn{margin-top:14px!important}
+@media(max-height:740px){.rlx #login{padding-top:max(32px,env(safe-area-inset-top))!important;padding-bottom:84px!important}.rlx #login .rl{width:210px}.rlx .ttl{margin-top:16px}.rlx .lpane{margin-top:20px}.rlx .lfield label{margin-top:16px}.rlx .pad button{height:50px}.rlx .dots{margin:12px 0}}
+/* 中の画面 */
+.rlx .hd:after,.rlx #vw .vt:after{box-shadow:none}.rlx .hd .out{border-radius:6px;background:none;border-color:var(--line2);white-space:nowrap}
+.rlx .card{background:none;border:0;border-radius:0;padding:6px 0 0!important;margin-bottom:18px;-webkit-backdrop-filter:none;backdrop-filter:none}
+.rlx .ch h3{color:#fff;font-size:15px;letter-spacing:0}
+.rlx .tile{border-radius:6px;border:0;background:rgba(255,255,255,.05)}.rlx .tile .k{font-size:12px}.rlx .tile.main,.rlx .tile.big2{position:relative;overflow:hidden;background:var(--key);border:0}.rlx .tile.main:after,.rlx .tile.big2:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--rlline);animation:rlsh 1.65s ease-in-out infinite;pointer-events:none}
+.rlx .tiles.t4{gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.rlx .tiles.t4 .tile{background:none;border-radius:0;padding:12px 4px}.rlx .tiles.t4 .tile+.tile{border-left:1px solid var(--line)}.rlx .tiles.t4 .v{font-size:28px}
+.rlx .grp{font-size:13px;letter-spacing:0;color:#ff8085;margin:18px 0 2px}.rlx .grp:after{display:none}
+.rlx .li,.rlx .item{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:13px 0;margin:0}.rlx .item.has{border-bottom-color:#e0353f}.rlx .li .m b{font-size:15px}.rlx .li .d b{font-size:28px}.rlx .stt{font-size:12px;color:rgba(255,255,255,.55)}
+.rlx .badge,.rlx .chip{border-radius:4px}.rlx .note{font-size:13px;color:var(--tx2)}
+.rlx .nav .b,.rlx .step button,.rlx .step input,.rlx #vw .z{border-radius:6px}.rlx .nav .c{background:none;border:0}.rlx .step button{border:0}.rlx .step button:active{background:rgba(224,53,63,.4)}
+.rlx .step input:focus{border-color:#e0353f;box-shadow:none}
+.rlx .cal button{border:0;border-radius:6px}.rlx .al .ds button{border-radius:6px}
+.rlx .cseg button{border-radius:6px;border-color:var(--line2);background:none}.rlx .cseg button.on{background:var(--hot);border-color:var(--hot);box-shadow:none}
+.rlx .card.big2{position:relative;overflow:hidden;background:var(--key);border-radius:6px;padding:14px!important}.rlx .card.big2:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--rlline);animation:rlsh 1.65s ease-in-out infinite;pointer-events:none}
+.rlx .foot{background:#0b0b0e}.rlx .foot .btn{min-height:50px}
+.rlx #modal .box{border-radius:10px 10px 0 0}.rlx #toast{border-radius:8px;width:max-content}.rlx #toast button{white-space:nowrap}

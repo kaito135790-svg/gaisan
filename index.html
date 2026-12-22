@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>入金概算</title>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="dns-prefetch" href="https://n-script.googleusercontent.com">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="入金概算">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0a0a0d">
+<style>
+html,body{margin:0;height:100%;background:#0a0a0d;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;width:100%}
+iframe{border:0;display:block;width:100%;height:100%;position:fixed;inset:0;background:#0a0a0d}
+@keyframes rlUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes rlBar{0%{left:-40%}100%{left:100%}}
+@keyframes rlGlow{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes rlSweep{0%{transform:translateX(-120%) rotate(-28deg)}100%{transform:translateX(220%) rotate(-28deg)}}
+@keyframes rlDraw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes rlShine{0%{left:-35%}55%,100%{left:115%}}
+#sp{position:fixed;inset:0;z-index:5;background:#0a0a0d;overflow:hidden;color:#fff;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;display:flex;align-items:center;justify-content:center;transition:opacity .35s ease}
+#sp.off{opacity:0;pointer-events:none}
+#sp:before{content:"";position:absolute;left:50%;top:-30%;width:140%;height:90%;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(214,48,58,.42) 0%,rgba(214,48,58,.12) 40%,transparent 70%);animation:rlGlow 6s ease-in-out infinite}
+#sp:after{content:"";position:absolute;top:35%;left:0;width:60%;height:2px;background:linear-gradient(90deg,transparent,rgba(255,80,90,.9),transparent);animation:rlSweep 5.5s ease-in-out infinite}
+#sp .in{position:relative;z-index:1;text-align:center}
+.rl-mark{position:relative;display:inline-block;font-family:"DIN Condensed","DIN Alternate","Avenir Next Condensed","Roboto Condensed",sans-serif-condensed,"Arial Narrow",sans-serif;font-weight:700;font-size:54px;line-height:1;letter-spacing:.05em;padding:0 4px 16px;white-space:nowrap;animation:rlUp .7s cubic-bezier(.2,.8,.2,1) both}
+.rl-mark b{display:inline-block;font-weight:700;transform:skewX(-12deg)}
+.rl-mark .r{background:linear-gradient(180deg,#ff7478 0%,#e0353f 60%,#b3212d 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 20px rgba(230,50,60,.55))}
+.rl-mark .l{color:#fff;margin-left:.16em;filter:drop-shadow(0 4px 16px rgba(255,255,255,.12))}
+.rl-mark i{position:absolute;left:-16%;right:-16%;bottom:3px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent 0%,#ff3b44 20%,#ff6166 50%,#ff3b44 80%,transparent 100%);box-shadow:0 0 16px rgba(255,60,70,.9),0 0 3px rgba(255,120,120,.9);transform-origin:left center;animation:rlDraw .9s .25s cubic-bezier(.7,0,.2,1) both;overflow:hidden}
+.rl-mark i:after{content:"";position:absolute;top:0;bottom:0;width:35%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);animation:rlShine 2.6s 1.2s ease-in-out infinite}
+.rl-ttl{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-weight:700;font-size:15px;letter-spacing:.34em;padding-left:.34em;color:rgba(255,255,255,.9);margin-top:22px;text-align:center;animation:rlUp .6s .2s both}
+.rl-en{font-family:"DIN Condensed","DIN Alternate","Avenir Next Condensed","Roboto Condensed",sans-serif-condensed,"Arial Narrow",sans-serif;font-weight:700;font-size:12px;letter-spacing:.55em;padding-left:.55em;color:rgba(255,255,255,.38);margin-top:9px;text-align:center;animation:rlUp .6s .3s both}
+.rl-track{position:relative;width:150px;height:3px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden;margin:30px auto 0}
+.rl-track i{position:absolute;top:0;bottom:0;width:40%;border-radius:2px;background:linear-gradient(90deg,transparent,#ff5a5f,transparent);animation:rlBar 1.1s ease-in-out infinite}
+</style>
+</head>
+<body>
+<div id="sp"><div class="in"><div class="rl-mark"><b class="r">RED</b><b class="l">LINE</b><i></i></div><div class="rl-ttl">入金概算</div><div class="rl-en">ESTIMATE</div><div class="rl-track"><i></i></div></div></div>
+<!-- アプリのURLを変えるときは、下の src="…" の中を書き換えます -->
+<iframe id="app" title="入金概算" allow="clipboard-write" data-src="https://script.google.com/macros/s/AKfycbzZGC_27ssR0yJJUQy7W0v-hX8XC6CHJsib2ITrSoX6ZhJMVtnzoiQd0VvOAzXoxQvnpg/exec"></iframe>
+<script>
+/* 前回選んだ名前などを覚えておき、次に開いたときアプリに渡す */
+(function(){
+  var KEY = 'rlm_' + (location.pathname.split('/')[1] || 'app');
+  var f = document.getElementById('app'), u = f.getAttribute('data-src'), s = '';
+  try { s = localStorage.getItem(KEY) || ''; } catch (e) {}
+  if (s && s.length > 2) {
+    var q = encodeURIComponent(s);
+    if (q.length > 6000) { try { var o = JSON.parse(s), p = {}; Object.keys(o).forEach(function(k){ if (/auth|login|name|user|code|token/i.test(k)) p[k] = o[k]; }); q = encodeURIComponent(JSON.stringify(p)); } catch (e) { q = ''; } }
+    if (q && q.length <= 6000) u += (u.indexOf('?') < 0 ? '?' : '&') + 'rlm=' + q;
+  }
+  f.src = u;
+  window.addEventListener('message', function(e){
+    try {
+      if (!/(^|\.)googleusercontent\.com$/.test(new URL(e.origin).hostname)) return;
+      var d = e.data && e.data.rlm;
+      if (d && typeof d === 'object') localStorage.setItem(KEY, JSON.stringify(d));
+    } catch (x) {}
+  });
+})();
+</script>
+<script>
+(function(){
+  var sp = document.getElementById('sp'), f = document.getElementById('app'), t0 = Date.now();
+  function hide(){ if (!sp.parentNode) return; sp.className = 'off'; setTimeout(function(){ if (sp.parentNode) sp.parentNode.removeChild(sp); }, 400); }
+  f.addEventListener('load', function(){ setTimeout(hide, Math.max(150, 900 - (Date.now() - t0))); });
+  setTimeout(hide, 15000);
+})();
+</script>
+</body>
+</html>

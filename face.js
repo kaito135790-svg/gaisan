@@ -52,9 +52,10 @@
       if (d.force) send({ op: 'ack' });
       if (!d.force && [my.admin, my[d.role]].some(function (x) { return x && key(x.name) === key(d.name); })) return;
       if (!d.force && Date.now() - (get(LATER) || 0) < 86400000) return;
-      Promise.all([ready(), crypto.subtle.digest('SHA-256', new TextEncoder().encode('redline:' + key(d.name) + (d.role === 'admin' ? '' : ':' + d.role)))]).then(function (r) {
+      Promise.all([ready(), crypto.subtle.digest('SHA-256', new TextEncoder().encode('redline:' + key(d.name) + (d.role === 'admin' ? '' : ':' + d.role)))]).then(function next(r) {
         if (!r[0]) { if (d.force) send({ op: 'no' }); return; }
         if (me !== seq) return;
+        if (document.getElementById('ps')) { setTimeout(function () { next(r); }, 1000); return; } /* お知らせの案内が閉じるのを待つ */
         sheet('次から' + LABEL + 'で入れるようにしますか？', 'ほかのREDLINEアプリでも使えます', LABEL + 'を登録', function () {
           return navigator.credentials.create({ publicKey: {
             challenge: dec(d.ch), rp: { id: RP, name: 'RED LINE' }, user: { id: new Uint8Array(r[1]), name: key(d.name) + ({ admin: '', staff: '（評価・記録）', driver: '（ドライバー）' }[d.role] || ''), displayName: d.name },

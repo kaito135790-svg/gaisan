@@ -45,10 +45,12 @@
       });
     } else if (d.op === 'reg') {
       me = ++seq;
-      if (my && key(my.name) === key(d.name) && (my.role === 'admin' || my.role === d.role)) return;
-      if (Date.now() - (get(LATER) || 0) < 86400000) return;
+      if (d.force) send({ op: 'ack' });
+      if (!d.force && my && key(my.name) === key(d.name) && (my.role === 'admin' || my.role === d.role)) return;
+      if (!d.force && Date.now() - (get(LATER) || 0) < 86400000) return;
       Promise.all([ready(), crypto.subtle.digest('SHA-256', new TextEncoder().encode('redline:' + key(d.name)))]).then(function (r) {
-        if (!r[0] || me !== seq) return;
+        if (!r[0]) { if (d.force) send({ op: 'no' }); return; }
+        if (me !== seq) return;
         sheet('次から' + LABEL + 'で入れるようにしますか？', 'ほかのREDLINEアプリでも使えます', LABEL + 'を登録', function () {
           return navigator.credentials.create({ publicKey: {
             challenge: dec(d.ch), rp: { id: RP, name: 'RED LINE' }, user: { id: new Uint8Array(r[1]), name: key(d.name), displayName: d.name },
@@ -59,5 +61,5 @@
       });
     }
   });
-  function sheetDone() { sheet(LABEL + 'を登録しました', '次からは顔や指紋だけで入れます', 'OK', function () { hide(); return Promise.resolve(); }); setTimeout(hide, 4000); }
+  function sheetDone() { sheet(LABEL + 'を登録しました', '次からは顔や指紋だけで入れます', 'OK', function () { hide(); return Promise.resolve(); }); var me = box; setTimeout(function () { if (box === me) hide(); }, 4000); }
 })();

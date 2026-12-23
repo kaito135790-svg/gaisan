@@ -6,7 +6,7 @@
   (function () {
     var T = { v: ['157,47,240', '#bf5cff', '#d09aff', '130,40,214', '#7a22c2', '#d9aaff'], g: ['127,196,20', '#aeee2a', '#c0ee62', '86,146,16', '#467c08', '#c8f56a'], o: ['242,96,12', '#ff8a1f', '#ffae66', '214,84,14', '#b9440a', '#ffc08a'] };
     var st = [].slice.call(D.querySelectorAll('style')), tx = st.map(function (s) { return s.textContent; }).join('\n');
-    var k = D.querySelector('link[href*="rl-c.css"]') ? 'o' : tx.indexOf('筆記体ロゴ・ロゴの線') > 0 ? 'g' : tx.indexOf('.goal .g3') > 0 ? 'v' : '', c = T[k];
+    var k = D.querySelector('link[href*="rl-c.css"]') ? 'o' : tx.indexOf('.s1m') > 0 ? 'g' : tx.indexOf('.goal .g3') > 0 ? 'v' : '', c = T[k];
     if (!c) return;
     H.setAttribute('data-rlc', k);
     var hx = { '#e0353f': 'rgb(' + c[0] + ')', '#ff5a5f': c[1], '#ff4a52': c[1], '#ff3b44': c[1], '#ff6166': c[1], '#ff6a6f': c[1], '#b3212d': c[4], '#ff8085': c[2] };

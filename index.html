@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>入金概算</title>
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
@@ -38,7 +38,7 @@ iframe{border:0;display:block;width:100%;height:100%;position:fixed;inset:0;back
   try { s = localStorage.getItem(KEY) || ''; } catch (e) {}
   if (s && s.length > 2) {
     var q = encodeURIComponent(s);
-    if (q.length > 6000) { try { var o = JSON.parse(s), p = {}; Object.keys(o).forEach(function(k){ if (/auth|login|name|user|code|token/i.test(k)) p[k] = o[k]; }); q = encodeURIComponent(JSON.stringify(p)); } catch (e) { q = ''; } }
+    if (q.length > 6000) { try { var o = JSON.parse(s), p = {}; Object.keys(o).forEach(function(k){ if (/auth|login|name|user|code|token|sess|last|owner/i.test(k)) p[k] = o[k]; }); q = encodeURIComponent(JSON.stringify(p)); } catch (e) { q = ''; } }
     if (q && q.length <= 6000) u += (u.indexOf('?') < 0 ? '?' : '&') + 'rlm=' + q;
   }
   f.src = u;
@@ -57,6 +57,14 @@ iframe{border:0;display:block;width:100%;height:100%;position:fixed;inset:0;back
   function hide(){ if (!sp.parentNode) return; sp.className = 'off'; setTimeout(function(){ if (sp.parentNode) sp.parentNode.removeChild(sp); }, 400); }
   f.addEventListener('load', function(){ setTimeout(hide, Math.max(150, 1700 - (Date.now() - t0))); });
   setTimeout(hide, 15000);
+  /* キーボードを閉じたあとに画面が上へずれたままになるのを戻す（消さないこと） */
+  var vv = window.visualViewport, tm;
+  function back(){ clearTimeout(tm); tm = setTimeout(function(){
+    if (vv && vv.height < window.innerHeight - 100) return;   // キーボードが出ている間は触らない
+    if (window.scrollX || window.scrollY || (vv && vv.offsetTop > 0)) window.scrollTo(0, 0);
+  }, 120); }
+  if (vv) { vv.addEventListener('resize', back); vv.addEventListener('scroll', back); }
+  window.addEventListener('scroll', back); window.addEventListener('resize', back);
 })();
 </script>
 </body>

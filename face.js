@@ -1,6 +1,6 @@
 /* RED LINE 共通：Face ID・指紋ログイン（入り口ページ側）。全アプリの入り口ページから読み込む */
 (function () {
-  var KEY = 'rl_face', LATER = 'rl_face_later', RP = location.hostname, box = null, seq = 0, UI = 'line';
+  var KEY = 'rl_face', LATER = 'rl_face_later', RP = location.hostname, box = null, seq = 0, UI = 'line', autoDone = false, wait = null;
   /* 新デザイン */
   /* アイコンと同じ配色（書いていないアプリは赤） */
   var K = { kosu: ['157,47,240', '#bf5cff'], meisai: ['127,196,20', '#aeee2a'], gohai: ['242,96,12', '#ff8a1f'], kanri: ['22,179,90', '#2fe07f'], gaisan: ['20,176,172', '#3fe0da'], 'dr-hyoka': ['28,110,255', '#4c9bff'] }[location.pathname.split('/')[1]] || ['224,53,63', '#ff4a52'];
@@ -16,6 +16,9 @@
   var apple = /iPhone|iPad|Macintosh/.test(navigator.userAgent), LABEL = apple ? 'Face ID' : '顔・指紋認証';
   function ready() { return window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable ? PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(function () { return false; }) : Promise.resolve(false); }
   function hide() { if (box) { box.remove(); box = null; } }
+  /* 前に出した顔認証の待ちを取り消す（2つ同時には出せないため） */
+  function stop() { if (wait) { try { wait.abort(); } catch (e) {} wait = null; } }
+  function shown() { return new Promise(function (ok) { if (document.visibilityState !== 'hidden') return ok(); document.addEventListener('visibilitychange', function f() { if (document.visibilityState !== 'hidden') { document.removeEventListener('visibilitychange', f); ok(); } }); }); }
   function sheet(title, sub, btn, fn, later) {
     hide();
     box = document.createElement('div');
@@ -44,6 +47,7 @@
     function send(o) { src.postMessage({ rlf: o }, org === 'null' ? '*' : org); }
     var my = mine();
     if (d.op === 'login' || d.op === 'reg') UI = 'line';
+    if (d.op === 'login' || d.op === 'hide') stop();
     if (d.op === 'hide') { seq++; hide(); }
     else if (d.op === 'bad') { if (d.role) delete my[d.role]; else my = {}; set(KEY, my); hide(); }
     else if (d.op === 'ok') { my[d.role] = { name: d.name, id: d.id || '' }; set(KEY, my); hide(); sheetDone(); }
@@ -54,11 +58,17 @@
       var allow = Object.keys(my).length > 1 && my[rl].id ? [{ type: 'public-key', id: dec(my[rl].id) }] : [];
       ready().then(function (ok) {
         if (!ok || me !== seq) return;
-        sheet(my[rl].name + ' さん', '', LABEL + 'で入る', function () {
-          return navigator.credentials.get({ publicKey: { challenge: dec(d.ch), rpId: RP, allowCredentials: allow, userVerification: 'required', timeout: 60000 } }).then(function (c) {
+        var go = function () {
+          stop(); var w = wait = window.AbortController ? new AbortController() : null;
+          return navigator.credentials.get({ signal: w ? w.signal : undefined, publicKey: { challenge: dec(d.ch), rpId: RP, allowCredentials: allow, userVerification: 'required', timeout: 60000 } }).then(function (c) {
+            if (wait === w) wait = null;
+            if (me !== seq) return;
             send({ op: 'login', role: rl, id: c.id, ch: d.ch, cd: enc(c.response.clientDataJSON), ad: enc(c.response.authenticatorData), sig: enc(c.response.signature) });
           });
-        });
+        };
+        sheet(my[rl].name + ' さん', '', LABEL + 'で入る', go);
+        /* アプリを開いたときの1回だけ、ボタンを押さなくても自動で出す。やめたとき・出せないときは、ボタンかパスコードで入る（ログアウト後は自動で出さない） */
+        if (!autoDone) { autoDone = true; shown().then(function () { if (me === seq) go().catch(function () {}); }); }
       });
     } else if (d.op === 'reg') {
       me = ++seq;

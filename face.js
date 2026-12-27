@@ -3,7 +3,7 @@
   var KEY = 'rl_face', LATER = 'rl_face_later', RP = location.hostname, box = null, seq = 0, UI = 'line', autoDone = false, wait = null;
   /* 新デザイン */
   /* アイコンと同じ配色（書いていないアプリは赤） */
-  var K = { kosu: ['157,47,240', '#bf5cff'], meisai: ['127,196,20', '#aeee2a'], gohai: ['242,96,12', '#ff8a1f'], kanri: ['22,179,90', '#2fe07f'], gaisan: ['20,176,172', '#3fe0da'], 'dr-hyoka': ['28,110,255', '#4c9bff'] }[location.pathname.split('/')[1]] || ['224,53,63', '#ff4a52'];
+  var K = { kosu: ['157,47,240', '#bf5cff'], meisai: ['127,196,20', '#aeee2a'], gohai: ['242,96,12', '#ff8a1f'], kanri: ['22,179,90', '#2fe07f'], gaisan: ['20,176,172', '#3fe0da'], 'dr-hyoka': ['28,110,255', '#4c9bff'], kyujin: ['232,163,23', '#ffc93c'] }[location.pathname.split('/')[1]] || ['224,53,63', '#ff4a52'];
   var LN = 'linear-gradient(90deg,#fff 0%,' + K[1] + ' 26%,rgb(' + K[0] + ') 72%,rgba(' + K[0] + ',0) 100%)';
   var ICO = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-5px;margin-right:9px"><path d="M3 8V5a2 2 0 012-2h3M16 3h3a2 2 0 012 2v3M21 16v3a2 2 0 01-2 2h-3M8 21H5a2 2 0 01-2-2v-3M8.5 9v1.5M15.5 9v1.5M12 9v4h-1M8.5 16c2 1.6 5 1.6 7 0"/></svg>';
   function get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
@@ -79,7 +79,7 @@
         if (!r[0]) { if (d.force) send({ op: 'no' }); return; }
         if (me !== seq) return;
         if (document.getElementById('ps')) { setTimeout(function () { next(r); }, 1000); return; } /* お知らせの案内が閉じるのを待つ */
-        sheet('次から' + LABEL + 'で入れるようにしますか？', 'ほかのREDLINEアプリでも使えます', LABEL + 'を登録', function () {
+        sheet('次から' + LABEL + 'で入れるようにしますか？', d.role === 'guest' ? '' : 'ほかのREDLINEアプリでも使えます', LABEL + 'を登録', function () {
           return navigator.credentials.create({ publicKey: {
             challenge: dec(d.ch), rp: { id: RP, name: 'RED LINE' }, user: { id: new Uint8Array(r[1]), name: key(d.name) + ({ admin: '', staff: '（評価・記録）', driver: '（ドライバー）' }[d.role] || ''), displayName: d.name },
             pubKeyCredParams: [{ type: 'public-key', alg: -7 }], attestation: 'none', timeout: 60000,

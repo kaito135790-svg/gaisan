@@ -45,9 +45,33 @@
       put(v); last[k] = v;
     });
   }
+  /* 左上のロゴを押すと、データもアプリも最新にする（入り口ページを開き直す）。入力の途中なら先に確かめる */
+  var LG = 'header .rlh,.hd .rlh,.hd .rl,.hd .logo', typed = [], going = 0;
+  (function () { var c = D.createElement('style'), a = LG.split(','); c.textContent = a.join(',') + '{position:relative;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}' + a.map(function (x) { return x + '::after'; }).join(',') + '{content:"";position:absolute;left:-14px;right:-6px;top:-14px;bottom:-14px;background:none;border:0}' + a.map(function (x) { return x + ':active'; }).join(',') + '{opacity:.55}#rlup{position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:20px;color:#fff;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}#rlup>div{width:100%;max-width:360px;background:#1b1b21;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:20px 18px 16px;text-align:center;font-size:15px;line-height:1.7}#rlup p{margin:0 0 16px}#rlup span{display:flex;gap:10px}#rlup button{flex:1;min-height:48px;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:#2a262b;color:#fff;font:700 15px/1 inherit;font-family:inherit}'; D.head.appendChild(c); })();
+  function seen(e) { return e.isConnected && e.getClientRects().length > 0; }
+  function busy() { typed = typed.filter(seen); return typed.length > 0 || [].some.call(D.querySelectorAll('.opts button'), seen); }
+  function note(e) { if (e && typed.indexOf(e) < 0) typed.push(e); }
+  D.addEventListener('input', function (e) { var t = e.target; if (t.matches && t.matches('textarea,input:not([type=checkbox]):not([type=password])') && !t.matches('.q,.search') && !t.closest('#login,#lgx,.zed')) note(t); }, true);
+  D.addEventListener('click', function (e) { if (e.target.closest) note(e.target.closest('[onclick^="bump("]')); }, true);
+  function box(h) { var o = D.getElementById('rlup'); if (o) o.remove(); o = D.createElement('div'); o.id = 'rlup'; o.innerHTML = '<div>' + h + '</div>'; D.body.appendChild(o); return o; }
+  function renew() {
+    if (going) return; going = 1;
+    var o = box('<p style="margin:0" role="status">最新の状態にしています…</p>');
+    window.top.postMessage({ rlr: 1 }, '*');
+    setTimeout(function () { going = 0; o.innerHTML = '<div><p>更新できませんでした。アプリを閉じて、開き直してください。</p><span><button type="button">閉じる</button></span></div>'; o.querySelector('button').onclick = function () { o.remove(); }; }, 6000);
+  }
+  function tapLogo() {
+    if (!busy()) return renew();
+    var o = box('<p>入力の途中です。保存していない内容は消えます。<br>更新しますか？</p><span><button type="button">やめる</button><button type="button">更新する</button></span>'), b = o.querySelectorAll('button');
+    b[0].onclick = function () { o.remove(); }; b[1].onclick = renew;
+  }
+  D.addEventListener('click', function (e) { if (e.target.closest && e.target.closest(LG)) { e.preventDefault(); tapLogo(); } });
+  D.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches && e.target.matches(LG)) tapLogo(); });
   function scan() {
     [].forEach.call(D.querySelectorAll('.rl:not(.rlk),.rl-mark:not(.rlk)'), function (e) { e.classList.add('rlk'); e.innerHTML = logo(); });
     [].forEach.call(D.querySelectorAll('.ttl>h1,.hd>h1,header>.mark'), function (e) { if (e.rlk) return; e.rlk = 1; var s = D.createElement('span'); s.className = 'rlh'; s.innerHTML = logo(); if (e.className === 'mark') { e.className = 'rlh'; e.innerHTML = s.innerHTML; } else e.insertBefore(s, e.firstChild); });
+    [].forEach.call(D.querySelectorAll(LG), function (e) { if (e.rlt) return; e.rlt = 1; e.setAttribute('role', 'button'); e.setAttribute('tabindex', '0'); e.setAttribute('aria-label', '最新の状態に更新'); });
+    var ts = D.getElementById('toast'); if (typed.length && ts && /しました/.test(ts.textContent) && ts.getClientRects().length) typed = [];
     if (!raf) raf = requestAnimationFrame(bars);
   }
   new MutationObserver(scan).observe(H, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });

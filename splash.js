@@ -1,5 +1,9 @@
 /* RED LINE 共通：アプリを開いたときのオープニング。全アプリの入り口ページから読み込む
    名前は入り口ページの <div id="sp" data-t="アプリ名" data-e="英字"> に書く */
+/* 左上のロゴが押されたら、入り口ページごと開き直して最新にする（どのアプリにも必要なので消さないこと） */
+addEventListener('message', function (e) {
+  try { if (e.data && e.data.rlr && /(^|\.)googleusercontent\.com$/.test(new URL(e.origin).hostname)) location.reload(); } catch (x) {}
+});
 (function () {
   var D = document, sp = D.getElementById('sp'); if (!sp || sp.className === 'off') return;
   /* アイコンと同じ配色（書いていないアプリは赤） */

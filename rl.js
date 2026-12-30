@@ -65,6 +65,19 @@
     var o = box('<p>入力の途中です。保存していない内容は消えます。<br>更新しますか？</p><span><button type="button">やめる</button><button type="button">更新する</button></span>'), b = o.querySelectorAll('button');
     b[0].onclick = function () { o.remove(); }; b[1].onclick = renew;
   }
+  /* 上の「アプリ一覧」が押されたとき：入力の途中なら先に確かめる */
+  (function () {
+    var T = 'https://kaito135790-svg.github.io';
+    function say(m) { try { window.top.postMessage({ rlhub: m }, T); } catch (e) {} }
+    addEventListener('message', function (e) {
+      if (e.origin !== T || e.source !== window.top || !e.data || e.data.rlhub !== 'ask') return;
+      if (!busy()) return say('go');
+      say('wait');
+      var o = box('<p>入力の途中です。保存していない内容は消えます。<br>アプリ一覧に戻りますか？</p><span><button type="button">やめる</button><button type="button">戻る</button></span>'), b = o.querySelectorAll('button');
+      b[0].onclick = function () { o.remove(); }; b[1].onclick = function () { say('go'); };
+    });
+    say('hi');
+  })();
   D.addEventListener('click', function (e) { if (e.target.closest && e.target.closest(LG)) { e.preventDefault(); tapLogo(); } });
   D.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches && e.target.matches(LG)) tapLogo(); });
   function scan() {

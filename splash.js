@@ -4,6 +4,28 @@
 addEventListener('message', function (e) {
   try { if (e.data && e.data.rlr && /(^|\.)googleusercontent\.com$/.test(new URL(e.origin).hostname)) location.reload(); } catch (x) {}
 });
+/* アプリ一覧（https://kaito135790-svg.github.io/）から開いたときだけ、上に「アプリ一覧」へ戻る帯を出す */
+(function () {
+  var D = document, on = 0, app = null, org = '', tm, box = null;
+  try { on = sessionStorage.getItem('rl_hub') === '1'; } catch (e) {}
+  if (!on) return;
+  function home() { location.href = '/'; }
+  var c = D.createElement('style');
+  c.textContent = 'html body #app{top:44px;height:calc(100% - 44px)}#rlhub{position:fixed;left:0;right:0;top:0;height:44px;z-index:6;background:#0a0a0d;border-bottom:1px solid rgba(255,255,255,.12);box-sizing:border-box}#rlhub button{border:0;background:none;color:#e6e6ec;height:43px;padding:0 20px 0 14px;font:600 15px "Hiragino Sans","Noto Sans JP",sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}#rlhub button:active{opacity:.5}#rlhub svg{vertical-align:-3px;margin-right:6px}';
+  D.head.appendChild(c);
+  box = D.createElement('div'); box.id = 'rlhub';
+  box.innerHTML = '<button type="button"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg>アプリ一覧</button>';
+  D.body.appendChild(box);
+  /* 入力の途中かどうかは画面の中（rl.js）が知っているので、先に聞く。返事がなければそのまま戻る */
+  box.firstChild.onclick = function () { if (!app) return home(); clearTimeout(tm); tm = setTimeout(home, 700); app.postMessage({ rlhub: 'ask' }, org); };
+  addEventListener('message', function (e) {
+    var d = e.data && e.data.rlhub; if (!d) return;
+    try { if (!/(^|\.)googleusercontent\.com$/.test(new URL(e.origin).hostname)) return; } catch (x) { return; }
+    if (d === 'hi') { app = e.source; org = e.origin; }
+    if (d === 'wait') clearTimeout(tm);
+    if (d === 'go') { clearTimeout(tm); home(); }
+  });
+})();
 (function () {
   var D = document, sp = D.getElementById('sp'); if (!sp || sp.className === 'off') return;
   /* アイコンと同じ配色（書いていないアプリは赤） */

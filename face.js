@@ -40,11 +40,20 @@
     }
     document.body.appendChild(box);
   }
+  /* 通行証で開いている間（数秒）、何も出ないと止まって見えるので知らせる */
+  var pill = null, pillAt = 0;
+  function opened() { if (pill) { pill.remove(); pill = null; } }
+  function opening() {
+    opened(); pillAt = Date.now(); pill = document.createElement('div'); pill.setAttribute('role', 'status'); pill.textContent = '開いています…';
+    pill.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;pointer-events:none;background:rgba(23,24,30,.96);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:14px 22px;color:#fff;font:600 15px "Hiragino Sans","Noto Sans JP",sans-serif;white-space:nowrap';
+    document.body.appendChild(pill); var me = pill; setTimeout(function () { if (pill === me) opened(); }, 9000);
+  }
   window.addEventListener('message', function (e) {
     var d = e.data && e.data.rlf, src = e.source, org = e.origin, me;
     if (!d) return;
     if (!(window.RLF_TEST && org === location.origin)) { try { if (!/(^|\.)googleusercontent\.com$/.test(new URL(org).hostname)) return; } catch (x) { return; } }
     function send(o) { src.postMessage({ rlf: o }, org === 'null' ? '*' : org); }
+    if (pill && Date.now() - pillAt > 600) opened();
     var my = mine();
     if (d.op === 'login' || d.op === 'reg') UI = 'line';
     if (d.op === 'login' || d.op === 'hide') stop();
@@ -54,7 +63,7 @@
     else if (d.op === 'login') {
       /* アプリ一覧（入口）でログインしてから10分以内なら、その通行証でそのまま入る（1回だけ） */
       var hb = null; try { hb = sessionStorage.getItem('rl_hub') === '1' ? get('rl_tk') : null; } catch (x) {}
-      if (hb && hb.tk && !tkDone && hb.x > Date.now() + 5000 && (d.roles || [d.role]).indexOf(hb.r) >= 0) { tkDone = true; hide(); send({ op: 'login', role: hb.r, ch: d.ch, tk: hb.tk }); return; }
+      if (hb && hb.tk && !tkDone && hb.x > Date.now() + 5000 && (d.roles || [d.role]).indexOf(hb.r) >= 0) { tkDone = true; hide(); send({ op: 'login', role: hb.r, ch: d.ch, tk: hb.tk }); opening(); return; }
       me = ++seq;
       var rl = (d.roles || [d.role]).filter(function (x) { return my[x]; })[0];
       if (!rl) { hide(); return; }

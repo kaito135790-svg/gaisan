@@ -1,6 +1,6 @@
 /* RED LINE 共通：Face ID・指紋ログイン（入り口ページ側）。全アプリの入り口ページから読み込む */
 (function () {
-  var KEY = 'rl_face', LATER = 'rl_face_later', RP = location.hostname, box = null, seq = 0, UI = 'line', autoDone = false, wait = null;
+  var KEY = 'rl_face', LATER = 'rl_face_later', RP = location.hostname, box = null, seq = 0, UI = 'line', autoDone = false, tkDone = false, wait = null;
   /* 新デザイン */
   /* アイコンと同じ配色（書いていないアプリは赤） */
   var K = { kosu: ['157,47,240', '#bf5cff'], meisai: ['127,196,20', '#aeee2a'], gohai: ['242,96,12', '#ff8a1f'], kanri: ['22,179,90', '#2fe07f'], gaisan: ['20,176,172', '#3fe0da'], 'dr-hyoka': ['28,110,255', '#4c9bff'], kyujin: ['232,163,23', '#ffc93c'] }[location.pathname.split('/')[1]] || ['224,53,63', '#ff4a52'];
@@ -52,6 +52,9 @@
     else if (d.op === 'bad') { if (d.role) delete my[d.role]; else my = {}; set(KEY, my); hide(); }
     else if (d.op === 'ok') { my[d.role] = { name: d.name, id: d.id || '' }; set(KEY, my); hide(); sheetDone(); }
     else if (d.op === 'login') {
+      /* アプリ一覧（入口）でログインしてから10分以内なら、その通行証でそのまま入る（1回だけ） */
+      var hb = null; try { hb = sessionStorage.getItem('rl_hub') === '1' ? get('rl_tk') : null; } catch (x) {}
+      if (hb && hb.tk && !tkDone && hb.x > Date.now() + 5000 && (d.roles || [d.role]).indexOf(hb.r) >= 0) { tkDone = true; hide(); send({ op: 'login', role: hb.r, ch: d.ch, tk: hb.tk }); return; }
       me = ++seq;
       var rl = (d.roles || [d.role]).filter(function (x) { return my[x]; })[0];
       if (!rl) { hide(); return; }
